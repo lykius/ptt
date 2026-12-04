@@ -4,11 +4,33 @@ On start, `ptt` remembers the volume of every microphone and sets it to 0.
 While you hold the push-to-talk key the volumes are restored; on release they go back to 0.
 When `ptt` exits (Ctrl+C, `kill`, logout) the original volumes are restored.
 
-## Build & install
+## Dependencies
 
-Requires Go, `libx11-dev` and `libxi-dev`. At runtime it needs `pactl` (PulseAudio or PipeWire) and an X11 session.
+`ptt` works only in an **X11 session** (not Wayland). Check with `echo $XDG_SESSION_TYPE`,
+which should print `x11`. On Ubuntu you can pick "Ubuntu on Xorg" from the gear icon on the login screen.
+
+Build dependencies (Go ≥ 1.22, a C compiler, Xlib and XInput2 headers):
 
 ```sh
+sudo apt install golang-go build-essential libx11-dev libxi-dev
+```
+
+On Ubuntu releases older than 24.04 the packaged Go is too old: use `sudo snap install go --classic`
+instead of `golang-go`.
+
+Runtime dependencies (`pactl`, plus the X11 libraries every Ubuntu desktop already has):
+
+```sh
+sudo apt install pulseaudio-utils libx11-6 libxi6
+```
+
+`pulseaudio-utils` only provides the `pactl` command; it works with PipeWire (the Ubuntu default) and does not
+replace it.
+
+## Build & install
+
+```sh
+git clone git@github.com:lykius/ptt.git && cd ptt
 make                                # builds ./ptt
 make install                        # installs to ~/.local/bin
 sudo make install PREFIX=/usr/local # or system-wide
